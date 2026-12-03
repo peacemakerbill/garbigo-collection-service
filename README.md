@@ -190,7 +190,7 @@ Matches auth-service, for consistency across the system: Java 21, Spring Boot 4.
 
 ## Console, Postman and local wiring
 
-**Console.** Start the service and open <http://localhost:8081/console/>. It is a single static page (no build step, nothing to install) with ten themes, a live health check, an endpoint explorer built from this service's controllers and panels for the common tasks. Paying a collector now calls the wallet service (`POST /internal/transfer`). Set `WALLET_SERVICE_URL` (default `http://localhost:8084`) and make `INTERNAL_API_KEY` identical to the wallet service's. A refused payment marks the request `FAILED` and returns the wallet's reason as a 400; an unreachable wallet returns 503.
+**Console.** Start the service and open <http://localhost:8081/console/>. It is a single static page (no build step, nothing to install) with ten themes, a live health check, an endpoint explorer built from this service's controllers and panels for the common tasks. Paying a collector now calls the wallet service (`POST /internal/transfer`). Set `WALLET_SERVICE_URL` (default `http://localhost:8084`) and make `INTERNAL_API_KEY` identical to the wallet service's. A refused payment marks the request `FAILED` and returns the wallet's reason as a 400; an unreachable wallet returns 503. The page also simulates the client and staff pickup screens of the Flutter app, and a standalone copy is in `test-client/collection-console.html` for opening it without the service running.
 
 **Postman.** Import both files from [`postman/`](postman/): `garbigo-collection-service.postman_collection.json` and `garbigo-collection-local.postman_environment.json`. Fill in the blank credentials in the environment (they are blank on purpose and must never be committed).
 
