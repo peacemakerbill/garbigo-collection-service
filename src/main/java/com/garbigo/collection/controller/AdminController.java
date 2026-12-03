@@ -22,7 +22,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/admin")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS', 'FINANCE', 'SUPPORT')")
 public class AdminController {
 
     private final AdminStatsService adminStatsService;
@@ -32,6 +32,7 @@ public class AdminController {
         return ResponseEntity.ok(adminStatsService.getStats());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS', 'FINANCE')")
     @GetMapping("/stats/revenue")
     public ResponseEntity<RevenueStatsResponse> revenue(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

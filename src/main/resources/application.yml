@@ -75,11 +75,16 @@ services:
   auth:
     base-url: ${AUTH_SERVICE_URL:http://localhost:8080}
   wallet:
-    base-url: ${WALLET_SERVICE_URL:http://localhost:8082}
+    base-url: ${WALLET_SERVICE_URL:http://localhost:8084}
 
-# WalletServiceClient's contract is a guess - wallet-service isn't designed
-# yet. This currency is just what CollectionRequestService/SewageRequestService
-# pass along with a payment request.
+# Extra browser origins allowed by CORS, comma separated (any localhost port is
+# always allowed). Example: CORS_ALLOWED_ORIGINS=https://app.example.com
+cors:
+  allowed-origin-patterns: ${CORS_ALLOWED_ORIGINS:}
+
+# Payments go through garbigo-wallet-service (POST /internal/transfer, see
+# WalletServiceClient). The wallet itself is USD only, so keep this at USD;
+# it is only the label stamped on a request when a price is set.
 payments:
   currency: ${PAYMENTS_CURRENCY:USD}
 

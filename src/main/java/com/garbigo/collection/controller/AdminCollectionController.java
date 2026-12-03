@@ -38,7 +38,7 @@ import java.time.Instant;
 @RestController
 @RequestMapping("/api/v1/admin/collections")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS', 'SUPPORT', 'FINANCE')")
 public class AdminCollectionController {
 
     private final CollectionRequestService collectionRequestService;
@@ -66,6 +66,7 @@ public class AdminCollectionController {
     }
 
     /** Creates a request on a client's behalf; clientId is the client it's for, not the admin. */
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS')")
     @PostMapping
     public ResponseEntity<CollectionRequestResponse> create(
             Authentication authentication,
@@ -75,12 +76,14 @@ public class AdminCollectionController {
                 .body(collectionRequestService.adminCreate(authentication.getName(), clientId, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS')")
     @PutMapping("/{id}/assign")
     public ResponseEntity<CollectionRequestResponse> assign(
             Authentication authentication, @PathVariable String id, @RequestParam String collectorId) {
         return ResponseEntity.ok(collectionRequestService.adminAssign(authentication.getName(), id, collectorId));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS')")
     @PutMapping("/{id}/status")
     public ResponseEntity<CollectionRequestResponse> updateStatus(
             Authentication authentication,
@@ -90,12 +93,14 @@ public class AdminCollectionController {
         return ResponseEntity.ok(collectionRequestService.adminUpdateStatus(authentication.getName(), id, status, reason));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'FINANCE')")
     @PutMapping("/{id}/payment-status")
     public ResponseEntity<CollectionRequestResponse> updatePaymentStatus(
             Authentication authentication, @PathVariable String id, @RequestParam PaymentStatus paymentStatus) {
         return ResponseEntity.ok(collectionRequestService.adminUpdatePaymentStatus(authentication.getName(), id, paymentStatus));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS')")
     @PutMapping("/{id}/quote")
     public ResponseEntity<CollectionRequestResponse> setQuote(
             Authentication authentication, @PathVariable String id, @RequestParam BigDecimal quotedPrice) {

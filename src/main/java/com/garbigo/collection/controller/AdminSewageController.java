@@ -38,7 +38,7 @@ import java.time.Instant;
 @RestController
 @RequestMapping("/api/v1/admin/sewage-requests")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS', 'SUPPORT', 'FINANCE')")
 public class AdminSewageController {
 
     private final SewageRequestService sewageRequestService;
@@ -66,6 +66,7 @@ public class AdminSewageController {
     }
 
     /** Creates a request on a client's behalf; clientId is the client it's for, not the admin. */
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS')")
     @PostMapping
     public ResponseEntity<SewageRequestResponse> create(
             Authentication authentication,
@@ -75,12 +76,14 @@ public class AdminSewageController {
                 .body(sewageRequestService.adminCreate(authentication.getName(), clientId, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS')")
     @PutMapping("/{id}/assign")
     public ResponseEntity<SewageRequestResponse> assign(
             Authentication authentication, @PathVariable String id, @RequestParam String collectorId) {
         return ResponseEntity.ok(sewageRequestService.adminAssign(authentication.getName(), id, collectorId));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS')")
     @PutMapping("/{id}/status")
     public ResponseEntity<SewageRequestResponse> updateStatus(
             Authentication authentication,
@@ -90,12 +93,14 @@ public class AdminSewageController {
         return ResponseEntity.ok(sewageRequestService.adminUpdateStatus(authentication.getName(), id, status, reason));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'FINANCE')")
     @PutMapping("/{id}/payment-status")
     public ResponseEntity<SewageRequestResponse> updatePaymentStatus(
             Authentication authentication, @PathVariable String id, @RequestParam PaymentStatus paymentStatus) {
         return ResponseEntity.ok(sewageRequestService.adminUpdatePaymentStatus(authentication.getName(), id, paymentStatus));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS')")
     @PutMapping("/{id}/quote")
     public ResponseEntity<SewageRequestResponse> setQuote(
             Authentication authentication, @PathVariable String id, @RequestParam BigDecimal quotedPrice) {

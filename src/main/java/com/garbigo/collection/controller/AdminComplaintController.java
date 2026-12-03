@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/admin/complaints")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT', 'OPERATIONS')")
 public class AdminComplaintController {
 
     private final ComplaintService complaintService;
@@ -47,6 +47,7 @@ public class AdminComplaintController {
         return ResponseEntity.ok(complaintService.adminGet(id));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPPORT')")
     @PutMapping("/{id}/status")
     public ResponseEntity<ComplaintResponse> updateStatus(
             Authentication authentication, @PathVariable String id, @RequestParam ComplaintStatus status) {

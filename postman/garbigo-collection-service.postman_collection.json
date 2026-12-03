@@ -1,0 +1,2851 @@
+{
+  "info": {
+    "_postman_id": "29cd0626-16aa-4a72-b1f3-f0884d283f51",
+    "name": "garbigo-collection-service",
+    "description": "Every route of the Garbigo collection service (port 8081): pickups, septic services, schedules, saved places, collectors, complaints, ratings and staff administration. Run \"Sign in (auth service)\" first. Paths start with /api/v1. Staff routes need an ADMIN, OPERATIONS, SUPPORT or FINANCE account (see each folder).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{collection_url}}/actuator/health",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sign in (auth service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Auto-save JWT token after successful signin",
+              "",
+              "pm.test(\"Signin Successful\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Token Received\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.token).to.be.not.null;",
+              "});",
+              "",
+              "// Automatically save token and refresh token to collection variables",
+              "const responseData = pm.response.json();",
+              "",
+              "if (responseData.token) {",
+              "    pm.collectionVariables.set(\"token\", responseData.token);",
+              "    console.log(\"JWT Token saved successfully to variable: token\");",
+              "}",
+              "",
+              "console.log(\"Signin completed - Variables updated\");",
+              "const t = pm.response.headers.get('X-Device-Token');",
+              "if (t) { pm.collectionVariables.set('device_token', t); }"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Device-Token",
+            "value": "{{device_token}}",
+            "type": "text",
+            "disabled": true,
+            "description": "Send the saved device token from an earlier sign in so this device is recognised. Browsers send the gb_device cookie automatically."
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{auth_url}}/auth/signin",
+          "host": [
+            "{{auth_url}}"
+          ],
+          "path": [
+            "auth",
+            "signin"
+          ]
+        },
+        "description": "Returns 200 with a token. On a new device the response also sets the gb_device cookie and an X-Device-Token header (saved here automatically). After repeated wrong passwords it returns 429 with a Retry-After header."
+      },
+      "response": []
+    },
+    {
+      "name": "collection-requests",
+      "item": [
+        {
+          "name": "create-collection-request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"wasteType\": \"GENERAL\",\n  \"scheduledAt\": \"2026-11-15T09:00:00Z\",\n  \"location\": {\n    \"locationName\": \"Home\",\n    \"address\": \"123 Riverside Drive\",\n    \"landmark\": \"Next to Total petrol station\",\n    \"city\": \"Nairobi\",\n    \"latitude\": -1.2833,\n    \"longitude\": 36.8167\n  },\n  \"notes\": \"Please call on arrival\",\n  \"quotedPrice\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get-collection-request-by-id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Collection Requests (CLIENT)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/mine?active=true&page=0&size=20",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "mine"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find Nearby Pending Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/nearby?lat=-1.2833&lng=36.8167&radiusKm=10",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "nearby"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-1.2833"
+                },
+                {
+                  "key": "lng",
+                  "value": "36.8167"
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get my Assigned Collection Jobs (COLLECTOR)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/assigned?active=true&scheduledFrom=2026-10-05T00:00:00Z&scheduledTo=2026-10-05T23:59:59Z&page=0&size=20",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "assigned"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true"
+                },
+                {
+                  "key": "scheduledFrom",
+                  "value": "2026-10-05T00:00:00Z"
+                },
+                {
+                  "key": "scheduledTo",
+                  "value": "2026-10-05T23:59:59Z"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Request (CLIENT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduledAt\": \"2026-11-20T10:30:00Z\",\n  \"wasteType\": \"RECYCLABLE\",\n  \"location\": { \"locationName\": \"Office\", \"address\": \"45 Kenyatta Avenue\", \"landmark\": \"Opposite the post office\", \"city\": \"Nairobi\", \"latitude\": -1.2864, \"longitude\": 36.8172 },\n  \"notes\": \"Gate is blue\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Completion (CLIENT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/confirm",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Dispute Completion (CLIENT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/dispute?reason=Waste was left behind",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "dispute"
+              ],
+              "query": [
+                {
+                  "key": "reason",
+                  "value": "Waste was left behind"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Accept Job (COLLECTOR)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/accept",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set/Adjust Quote",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/quote?quotedPrice=450",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "quote"
+              ],
+              "query": [
+                {
+                  "key": "quotedPrice",
+                  "value": "450"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "assign-collector",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/assign?collectorId={{collector_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "assign"
+              ],
+              "query": [
+                {
+                  "key": "collectorId",
+                  "value": "{{collector_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Decline Assignment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/decline?reason=Price too low",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "decline"
+              ],
+              "query": [
+                {
+                  "key": "reason",
+                  "value": "Price too low"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update-collection-request-status (COLLECTOR)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/status?status=IN_PROGRESS",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "IN_PROGRESS"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pay Collector",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/pay",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "pay"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Request",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}?reason=Change of plans",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}"
+              ],
+              "query": [
+                {
+                  "key": "reason",
+                  "value": "Change of plans"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rate a Completed Request (CLIENT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"score\": 5,\n    \"comment\": \"Great service\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collections/{{collection_request_id}}/rating",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collections",
+                "{{collection_request_id}}",
+                "rating"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "schedules",
+      "item": [
+        {
+          "name": "create-schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"frequency\": \"WEEKLY\",\n  \"dayOfWeek\": \"MONDAY\",\n  \"preferredTime\": \"09:00:00\",\n  \"wasteTypes\": [\"GENERAL\", \"RECYCLABLE\"],\n  \"location\": {\n    \"locationName\": \"Home\",\n    \"address\": \"123 Riverside Drive\",\n    \"landmark\": \"Next to Total petrol station\",\n    \"city\": \"Nairobi\",\n    \"latitude\": -1.2833,\n    \"longitude\": 36.8167\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/schedules",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "schedules"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get-my-schedules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/schedules/mine",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "schedules",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update-schedule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/schedules/{{schedule_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "schedules",
+                "{{schedule_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete-schedule",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/schedules/{{schedule_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "schedules",
+                "{{schedule_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "complaints",
+      "item": [
+        {
+          "name": "File a Complaint",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"collectionRequestId\": \"{{sewage_request_id}}\",\n    \"category\": \"MISSED_PICKUP\",\n    \"description\": \"Truck never arrived\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/complaints",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "complaints"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Complaints",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/complaints/mine?page=0&size=20",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "complaints",
+                "mine"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "resolve-complaint",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/complaints/{{complaint_id}}/resolve",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "complaints",
+                "{{complaint_id}}",
+                "resolve"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "sewage-requests",
+      "item": [
+        {
+          "name": "Create Sewage Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tankVolumeLiters\": 5000,\n    \"urgency\": \"STANDARD\",\n    \"scheduledAt\": \"2026-11-01T09:00:00Z\",\n    \"location\": {\n        \"locationName\": \"Home\",\n        \"address\": \"123 Riverside Drive\",\n        \"landmark\": \"Next to Total petrol station\",\n        \"city\": \"Nairobi\",\n        \"latitude\": -1.2833,\n        \"longitude\": 36.8167\n    },\n    \"accessNotes\": \"Gate code 4521\",\n    \"notes\": \"Tank is nearly full\",\n    \"quotedPrice\": 3000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tankVolumeLiters\": 8000,\n  \"urgency\": \"URGENT\",\n  \"scheduledAt\": \"2026-11-20T10:30:00Z\",\n  \"location\": { \"locationName\": \"Office\", \"address\": \"45 Kenyatta Avenue\", \"landmark\": \"Opposite the post office\", \"city\": \"Nairobi\", \"latitude\": -1.2864, \"longitude\": 36.8172 },\n  \"accessNotes\": \"Gate code 7788\",\n  \"notes\": \"Tank is overflowing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Sewage Request by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Sewage Requests (CLIENT)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/mine?active=true&page=0&size=20",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "mine"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Assigned Sewage Jobs (COLLECTOR)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/assigned?active=true&page=0&size=20",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "assigned"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Collector",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/assign?collectorId={{collector_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "assign"
+              ],
+              "query": [
+                {
+                  "key": "collectorId",
+                  "value": "{{collector_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Accept Job",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/accept",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Completion",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/confirm",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Dispute Completion",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/dispute?reason=Tank was not emptied",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "dispute"
+              ],
+              "query": [
+                {
+                  "key": "reason",
+                  "value": "Tank was not emptied"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/status?status=IN_PROGRESS",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "IN_PROGRESS"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set/Adjust Quote",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/quote?quotedPrice=3500",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "quote"
+              ],
+              "query": [
+                {
+                  "key": "quotedPrice",
+                  "value": "3500"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Decline Assignment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/decline?reason=Price too low",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "decline"
+              ],
+              "query": [
+                {
+                  "key": "reason",
+                  "value": "Price too low"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find Nearby Pending Sewage Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/nearby?lat=-1.2833&lng=36.8167&radiusKm=10",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "nearby"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-1.2833"
+                },
+                {
+                  "key": "lng",
+                  "value": "36.8167"
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rate a Completed Sewage Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"score\": 4,\n    \"comment\": \"Fast and tidy\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/rating",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "rating"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pay Collector",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}/pay",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}",
+                "pay"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Request",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": " application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/sewage-requests/{{sewage_request_id}}?reason=No longer needed",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sewage-requests",
+                "{{sewage_request_id}}"
+              ],
+              "query": [
+                {
+                  "key": "reason",
+                  "value": "No longer needed"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Collectors",
+      "item": [
+        {
+          "name": "List Active Collectors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collectors",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collectors"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Nearby Collectors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/collectors/nearby?lat=-1.2833&lng=36.8167&radiusKm=10",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "collectors",
+                "nearby"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-1.2833"
+                },
+                {
+                  "key": "lng",
+                  "value": "36.8167"
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "saved-locations",
+      "item": [
+        {
+          "name": "Create Saved Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Home\",\n  \"location\": {\n    \"locationName\": \"Home\",\n    \"address\": \"123 Riverside Drive\",\n    \"landmark\": \"Next to Total petrol station\",\n    \"city\": \"Nairobi\",\n    \"latitude\": -1.2833,\n    \"longitude\": 36.8167\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{collection_url}}/api/v1/saved-locations",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-locations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Saved Locations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/saved-locations/mine",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-locations",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Saved Location",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{collection_url}}/api/v1/saved-locations/{{saved_location_id}}",
+              "host": [
+                "{{collection_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-locations",
+                "{{saved_location_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "admin",
+      "item": [
+        {
+          "name": "stats",
+          "item": [
+            {
+              "name": "Get Platform Stats",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/stats",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "stats"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Revenue",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/stats/revenue?from=2026-10-01&to=2026-10-31",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "stats",
+                    "revenue"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "2026-10-01"
+                    },
+                    {
+                      "key": "to",
+                      "value": "2026-10-31"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Requests Per Day",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/stats/requests-per-day?days=30",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "stats",
+                    "requests-per-day"
+                  ],
+                  "query": [
+                    {
+                      "key": "days",
+                      "value": "30"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Collector Performance",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/stats/collectors?limit=10",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "stats",
+                    "collectors"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Complaint Stats",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/stats/complaints",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "stats",
+                    "complaints"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "collections",
+          "item": [
+            {
+              "name": "List Collection Requests",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/collections?status=PENDING&paymentStatus=UNPAID&clientId={{client_id}}&collectorId={{collector_id}}&wasteType=GENERAL&createdFrom=2026-10-01T00:00:00Z&createdTo=2026-10-31T23:59:59Z&page=0&size=20&sort=createdAt,desc",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "collections"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PENDING"
+                    },
+                    {
+                      "key": "paymentStatus",
+                      "value": "UNPAID"
+                    },
+                    {
+                      "key": "clientId",
+                      "value": "{{client_id}}"
+                    },
+                    {
+                      "key": "collectorId",
+                      "value": "{{collector_id}}"
+                    },
+                    {
+                      "key": "wasteType",
+                      "value": "GENERAL"
+                    },
+                    {
+                      "key": "createdFrom",
+                      "value": "2026-10-01T00:00:00Z"
+                    },
+                    {
+                      "key": "createdTo",
+                      "value": "2026-10-31T23:59:59Z"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "createdAt,desc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Collection Request",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/collections/{{collection_request_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "collections",
+                    "{{collection_request_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Collection Request For Client",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wasteType\": \"GENERAL\",\n    \"scheduledAt\": \"2026-11-15T09:00:00Z\",\n    \"location\": {\n        \"locationName\": \"Home\",\n        \"address\": \"123 Riverside Drive\",\n        \"landmark\": \"Next to Total petrol station\",\n        \"city\": \"Nairobi\",\n        \"latitude\": -1.2833,\n        \"longitude\": 36.8167\n    },\n    \"notes\": \"Phone-in order\",\n    \"quotedPrice\": 500\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/collections?clientId={{client_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "collections"
+                  ],
+                  "query": [
+                    {
+                      "key": "clientId",
+                      "value": "{{client_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Assign Collector",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/collections/{{collection_request_id}}/assign?collectorId={{collector_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "collections",
+                    "{{collection_request_id}}",
+                    "assign"
+                  ],
+                  "query": [
+                    {
+                      "key": "collectorId",
+                      "value": "{{collector_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Override Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/collections/{{collection_request_id}}/status?status=CANCELLED&reason=Duplicate booking",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "collections",
+                    "{{collection_request_id}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "CANCELLED"
+                    },
+                    {
+                      "key": "reason",
+                      "value": "Duplicate booking"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Override Payment Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/collections/{{collection_request_id}}/payment-status?paymentStatus=PAID",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "collections",
+                    "{{collection_request_id}}",
+                    "payment-status"
+                  ],
+                  "query": [
+                    {
+                      "key": "paymentStatus",
+                      "value": "PAID"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Set Price",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/collections/{{collection_request_id}}/quote?quotedPrice=550",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "collections",
+                    "{{collection_request_id}}",
+                    "quote"
+                  ],
+                  "query": [
+                    {
+                      "key": "quotedPrice",
+                      "value": "550"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "sewage-requests",
+          "item": [
+            {
+              "name": "List Sewage Requests",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/sewage-requests?status=&paymentStatus=&clientId=&collectorId=&urgency=URGENT&createdFrom=&createdTo=&page=0&size=20",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "sewage-requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": ""
+                    },
+                    {
+                      "key": "paymentStatus",
+                      "value": ""
+                    },
+                    {
+                      "key": "clientId",
+                      "value": ""
+                    },
+                    {
+                      "key": "collectorId",
+                      "value": ""
+                    },
+                    {
+                      "key": "urgency",
+                      "value": "URGENT"
+                    },
+                    {
+                      "key": "createdFrom",
+                      "value": ""
+                    },
+                    {
+                      "key": "createdTo",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Sewage Request",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/sewage-requests/{{sewage_request_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "sewage-requests",
+                    "{{sewage_request_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Sewage Request For Client",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"tankVolumeLiters\": 5000,\n    \"urgency\": \"STANDARD\",\n    \"scheduledAt\": \"2026-11-01T09:00:00Z\",\n    \"location\": {\n        \"locationName\": \"Home\",\n        \"address\": \"123 Riverside Drive\",\n        \"landmark\": \"Next to Total petrol station\",\n        \"city\": \"Nairobi\",\n        \"latitude\": -1.2833,\n        \"longitude\": 36.8167\n    },\n    \"accessNotes\": \"Gate code 4521\",\n    \"notes\": \"Tank is nearly full\",\n    \"quotedPrice\": 3000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/sewage-requests?clientId={{client_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "sewage-requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "clientId",
+                      "value": "{{client_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Assign Collector",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/sewage-requests/{{sewage_request_id}}/assign?collectorId={{collector_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "sewage-requests",
+                    "{{sewage_request_id}}",
+                    "assign"
+                  ],
+                  "query": [
+                    {
+                      "key": "collectorId",
+                      "value": "{{collector_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Override Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/sewage-requests/{{sewage_request_id}}/status?status=COMPLETED&reason=",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "sewage-requests",
+                    "{{sewage_request_id}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "COMPLETED"
+                    },
+                    {
+                      "key": "reason",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Override Payment Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/sewage-requests/{{sewage_request_id}}/payment-status?paymentStatus=PAID",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "sewage-requests",
+                    "{{sewage_request_id}}",
+                    "payment-status"
+                  ],
+                  "query": [
+                    {
+                      "key": "paymentStatus",
+                      "value": "PAID"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Set Price",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/sewage-requests/{{sewage_request_id}}/quote?quotedPrice=3500",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "sewage-requests",
+                    "{{sewage_request_id}}",
+                    "quote"
+                  ],
+                  "query": [
+                    {
+                      "key": "quotedPrice",
+                      "value": "3500"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "complaints",
+          "item": [
+            {
+              "name": "List Complaints",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/complaints?status=OPEN&category=BILLING&reporterId={{client_id}}&collectionRequestId={{collection_request_id}}&page=0&size=20",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "complaints"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "OPEN"
+                    },
+                    {
+                      "key": "category",
+                      "value": "BILLING"
+                    },
+                    {
+                      "key": "reporterId",
+                      "value": "{{client_id}}"
+                    },
+                    {
+                      "key": "collectionRequestId",
+                      "value": "{{collection_request_id}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Complaint",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/complaints/{{complaint_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "complaints",
+                    "{{complaint_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Set Complaint Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/complaints/{{complaint_id}}/status?status=IN_REVIEW",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "complaints",
+                    "{{complaint_id}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "IN_REVIEW"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "users",
+          "item": [
+            {
+              "name": "List Users",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/users?active=true&archived=false&page=0&size=20&sort=email",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "users"
+                  ],
+                  "query": [
+                    {
+                      "key": "role",
+                      "value": "COLLECTOR",
+                      "disabled": true
+                    },
+                    {
+                      "key": "active",
+                      "value": "true"
+                    },
+                    {
+                      "key": "archived",
+                      "value": "false"
+                    },
+                    {
+                      "key": "q",
+                      "value": "jane",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "email"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get User",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/users/{{client_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "users",
+                    "{{client_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Resync Users",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/users/resync",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "resync"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "ratings",
+          "item": [
+            {
+              "name": "List Ratings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/ratings?collectorId={{collector_id}}&maxScore=2&page=0&size=20",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "ratings"
+                  ],
+                  "query": [
+                    {
+                      "key": "collectorId",
+                      "value": "{{collector_id}}"
+                    },
+                    {
+                      "key": "maxScore",
+                      "value": "2"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Rating",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/ratings/{{rating_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "ratings",
+                    "{{rating_id}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "schedules",
+          "item": [
+            {
+              "name": "List Schedules",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/schedules?clientId={{client_id}}&active=true&page=0&size=20",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "schedules"
+                  ],
+                  "query": [
+                    {
+                      "key": "clientId",
+                      "value": "{{client_id}}"
+                    },
+                    {
+                      "key": "active",
+                      "value": "true"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Set Schedule Active",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/schedules/{{schedule_id}}/active?active=false",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "schedules",
+                    "{{schedule_id}}",
+                    "active"
+                  ],
+                  "query": [
+                    {
+                      "key": "active",
+                      "value": "false"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Schedule",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{collection_url}}/api/v1/admin/schedules/{{schedule_id}}",
+                  "host": [
+                    "{{collection_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "schedules",
+                    "{{schedule_id}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_url",
+      "value": "http://localhost:8080",
+      "type": "default"
+    },
+    {
+      "key": "client_id",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "collection_request_id",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "collection_url",
+      "value": "http://localhost:8081",
+      "type": "default"
+    },
+    {
+      "key": "collector_id",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "complaint_id",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "device_token",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "email",
+      "value": "client@example.com",
+      "type": "default"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "rating_id",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "saved_location_id",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "schedule_id",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "sewage_request_id",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}

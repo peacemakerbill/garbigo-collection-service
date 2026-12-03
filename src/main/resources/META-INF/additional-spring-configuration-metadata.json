@@ -36,9 +36,9 @@
     {
       "name": "services.wallet.base-url",
       "type": "java.lang.String",
-      "description": "Base URL WalletServiceClient will use to call garbigo-wallet-service over Feign, once that service exists. Not called anywhere yet.",
+      "description": "Base URL WalletServiceClient uses to call garbigo-wallet-service over Feign (POST /internal/transfer).",
       "sourceType": "com.garbigo.collection.client.WalletServiceClient",
-      "defaultValue": "http://localhost:8082"
+      "defaultValue": "http://localhost:8084"
     },
     {
       "name": "app.name",
@@ -92,7 +92,7 @@
     {
       "name": "payments.currency",
       "type": "java.lang.String",
-      "description": "Currency code passed to wallet-service on payment requests - WalletServiceClient's contract is speculative, wallet-service isn't designed yet.",
+      "description": "Currency label stamped on a request when a price is set. The wallet itself is USD only, so leave this at USD.",
       "sourceType": "com.garbigo.collection.service.CollectionRequestService",
       "defaultValue": "USD"
     },

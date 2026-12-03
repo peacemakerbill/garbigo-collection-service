@@ -8,11 +8,10 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
- * Best-effort guess at garbigo-wallet-service's payment-initiation contract
- * - that service isn't designed yet (unlike auth-service's confirmed
- * /internal/users), so this shape, WalletServiceClient's endpoint path, and
- * WalletPaymentResult below are all speculative. Confirm and adjust once
- * wallet-service actually exists.
+ * What a request service asks WalletPaymentService to move: the client pays
+ * the collector. WalletPaymentService turns it into the wallet's transfer
+ * call. The reference is sent to the wallet as its idempotency key, so the
+ * same request can never be charged twice.
  */
 @Data
 @Builder

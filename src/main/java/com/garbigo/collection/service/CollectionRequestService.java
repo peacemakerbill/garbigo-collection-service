@@ -1,6 +1,5 @@
 package com.garbigo.collection.service;
 
-import com.garbigo.collection.client.WalletServiceClient;
 import com.garbigo.collection.dto.AdminRequestFilter;
 import com.garbigo.collection.dto.CollectionRequestCreateRequest;
 import com.garbigo.collection.dto.CollectionRequestResponse;
@@ -61,7 +60,7 @@ public class CollectionRequestService {
     private final SavedLocationService savedLocationService;
     private final MailService mailService;
     private final MongoTemplate mongoTemplate;
-    private final WalletServiceClient walletServiceClient;
+    private final WalletPaymentService walletPaymentService;
 
     @Value("${collections.cancellation-cutoff-hours}")
     private long cancellationCutoffHours;
@@ -371,13 +370,13 @@ public class CollectionRequestService {
     }
 
     /**
-     * Initiates payment to the assigned collector via garbigo-wallet-service.
-     * That service has no designed API yet, so WalletServiceClient's
-     * contract is a best-effort guess, not a confirmed integration - if this
-     * fails outright (unreachable service), it surfaces as
-     * feign.RetryableException -> GlobalExceptionHandler's 503. A negative
-     * response that DOES come back sets paymentStatus to FAILED rather than
-     * throwing, so the client can see and retry.
+     * Pays the assigned collector from the client's wallet through
+     * garbigo-wallet-service (WalletPaymentService -> POST /internal/transfer).
+     * If the wallet refuses (not enough money, frozen, unknown account) the
+     * request is marked FAILED and the wallet's reason is returned as a 400, so
+     * the client sees why and can retry once fixed. If the wallet cannot be
+     * reached at all the request is also marked FAILED and
+     * feign.RetryableException -> GlobalExceptionHandler's 503 is returned.
      *
      * Uses the request's OWN stored currency, not the live config default -
      * falls back to the current default only for a legacy record that
@@ -406,18 +405,34 @@ public class CollectionRequestService {
 
         String currency = existing.getCurrency() != null ? existing.getCurrency() : paymentsCurrency;
 
-        WalletPaymentResult result = walletServiceClient.initiatePayment(
-                WalletPaymentRequest.builder()
-                        .payerId(clientId)
-                        .payeeId(existing.getCollectorId())
-                        .referenceId(existing.getId())
-                        .amount(existing.getQuotedPrice())
-                        .currency(currency)
-                        .build()
-        );
+        WalletPaymentResult result;
+        try {
+            result = walletPaymentService.pay(
+                    WalletPaymentRequest.builder()
+                            .payerId(clientId)
+                            .payeeId(existing.getCollectorId())
+                            .referenceId(existing.getId())
+                            .amount(existing.getQuotedPrice())
+                            .currency(currency)
+                            .build(),
+                    "Garbigo pickup " + existing.getId(),
+                    "GARBIGO-PICKUP-" + existing.getId());
+        } catch (RuntimeException e) {
+            // Wallet unreachable or an unexpected error: record the failure so
+            // the request is not stuck on PENDING, then let the handler answer.
+            existing.setPaymentStatus(PaymentStatus.FAILED);
+            collectionRequestRepository.save(existing);
+            throw e;
+        }
 
-        existing.setPaymentStatus(result != null && result.isSuccess() ? PaymentStatus.PAID : PaymentStatus.FAILED);
-        return toResponse(collectionRequestRepository.save(existing));
+        boolean paid = result != null && result.isSuccess();
+        existing.setPaymentStatus(paid ? PaymentStatus.PAID : PaymentStatus.FAILED);
+        CollectionRequestResponse saved = toResponse(collectionRequestRepository.save(existing));
+        if (!paid) {
+            String reason = result != null && result.getMessage() != null ? result.getMessage() : "The wallet declined the payment";
+            throw new CustomException("Payment failed: " + reason);
+        }
+        return saved;
     }
 
     /** Blocked once a collector is actively on the job, or too close to scheduledAt - see collections.cancellation-cutoff-hours. */

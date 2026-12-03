@@ -17,6 +17,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
@@ -30,6 +31,9 @@ public class SecurityConfig {
     @Value("${app.url}")
     private String appUrl;
 
+    @Value("${cors.allowed-origin-patterns:}")
+    private List<String> extraOrigins;
+
     // Only exists so Boot's UserDetailsServiceAutoConfiguration backs off and
     // stops generating the "Using generated security password" user/warning -
     // JwtFilter handles authentication, this manager is never actually used.
@@ -41,9 +45,17 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of(appUrl));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        // The configured app URL plus any localhost / 127.0.0.1 port, so
+        // `flutter run -d web-server` and the browser console work whatever
+        // port they pick. Extra origins: CORS_ALLOWED_ORIGINS (comma separated).
+        List<String> origins = new ArrayList<>();
+        origins.add(appUrl);
+        origins.addAll(List.of("http://localhost:*", "http://127.0.0.1:*", "https://localhost:*"));
+        origins.addAll(extraOrigins);
+        configuration.setAllowedOriginPatterns(origins);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of("Authorization", "Content-Disposition"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -59,6 +71,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/console", "/console/", "/console/**").permitAll()
                         .requestMatchers("/docs/**", "/api-docs/**", "/swagger-ui/**").permitAll()
                         .anyRequest().authenticated()
                 )

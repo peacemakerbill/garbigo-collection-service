@@ -1,6 +1,5 @@
 package com.garbigo.collection.service;
 
-import com.garbigo.collection.client.WalletServiceClient;
 import com.garbigo.collection.dto.AdminRequestFilter;
 import com.garbigo.collection.dto.SewageRequestCreateRequest;
 import com.garbigo.collection.dto.MyRequestFilter;
@@ -61,7 +60,7 @@ public class SewageRequestService {
     private final UserSummaryService userSummaryService;
     private final SavedLocationService savedLocationService;
     private final MailService mailService;
-    private final WalletServiceClient walletServiceClient;
+    private final WalletPaymentService walletPaymentService;
     private final MongoTemplate mongoTemplate;
 
     @Value("${collections.cancellation-cutoff-hours}")
@@ -354,18 +353,34 @@ public class SewageRequestService {
 
         String currency = existing.getCurrency() != null ? existing.getCurrency() : paymentsCurrency;
 
-        WalletPaymentResult result = walletServiceClient.initiatePayment(
-                WalletPaymentRequest.builder()
-                        .payerId(clientId)
-                        .payeeId(existing.getCollectorId())
-                        .referenceId(existing.getId())
-                        .amount(existing.getQuotedPrice())
-                        .currency(currency)
-                        .build()
-        );
+        WalletPaymentResult result;
+        try {
+            result = walletPaymentService.pay(
+                    WalletPaymentRequest.builder()
+                            .payerId(clientId)
+                            .payeeId(existing.getCollectorId())
+                            .referenceId(existing.getId())
+                            .amount(existing.getQuotedPrice())
+                            .currency(currency)
+                            .build(),
+                    "Garbigo septic service " + existing.getId(),
+                    "GARBIGO-SEPTIC-" + existing.getId());
+        } catch (RuntimeException e) {
+            // Wallet unreachable or an unexpected error: record the failure so
+            // the request is not stuck on PENDING, then let the handler answer.
+            existing.setPaymentStatus(PaymentStatus.FAILED);
+            sewageRequestRepository.save(existing);
+            throw e;
+        }
 
-        existing.setPaymentStatus(result != null && result.isSuccess() ? PaymentStatus.PAID : PaymentStatus.FAILED);
-        return toResponse(sewageRequestRepository.save(existing));
+        boolean paid = result != null && result.isSuccess();
+        existing.setPaymentStatus(paid ? PaymentStatus.PAID : PaymentStatus.FAILED);
+        SewageRequestResponse saved = toResponse(sewageRequestRepository.save(existing));
+        if (!paid) {
+            String reason = result != null && result.getMessage() != null ? result.getMessage() : "The wallet declined the payment";
+            throw new CustomException("Payment failed: " + reason);
+        }
+        return saved;
     }
 
     public void cancel(String id, String clientId, String reason) {

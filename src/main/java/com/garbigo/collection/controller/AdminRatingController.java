@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/admin/ratings")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'OPERATIONS', 'SUPPORT')")
 public class AdminRatingController {
 
     private final AdminRatingService adminRatingService;
@@ -34,6 +34,7 @@ public class AdminRatingController {
         return ResponseEntity.ok(adminRatingService.search(collectorId, maxScore, pageable));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(Authentication authentication, @PathVariable String id) {
         adminRatingService.delete(authentication.getName(), id);

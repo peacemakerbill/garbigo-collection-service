@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="docs/assets/banner.svg" width="100%" alt="Garbigo Collection Service"/>
+</p>
+
 # Garbigo Collection Service
 
-**Status:** Planning — not yet implemented. This document is the blueprint for the build.
+**Status:** Implemented and running on port 8081. The sections below that say "Planned" are the original blueprint; the live routes are in the Postman collection and the console.
 
 The second of three Garbigo microservices. Where `garbigo-auth-service` owns *who a user is*, this service owns *the actual garbage collection business* — pickup requests, scheduling, collector assignment, and complaint handling. Payments are explicitly out of scope here and deferred to a future `garbigo-wallet-service`, which is not designed yet.
 
@@ -183,3 +187,13 @@ Matches auth-service, for consistency across the system: Java 21, Spring Boot 4.
 6. `Complaint`
 7. Design `garbigo-wallet-service` and its integration point into this service (payment confirmation before finalizing a request, most likely)
 # garbigo-collection-service
+
+## Console, Postman and local wiring
+
+**Console.** Start the service and open <http://localhost:8081/console/>. It is a single static page (no build step, nothing to install) with ten themes, a live health check, an endpoint explorer built from this service's controllers and panels for the common tasks. Paying a collector now calls the wallet service (`POST /internal/transfer`). Set `WALLET_SERVICE_URL` (default `http://localhost:8084`) and make `INTERNAL_API_KEY` identical to the wallet service's. A refused payment marks the request `FAILED` and returns the wallet's reason as a 400; an unreachable wallet returns 503.
+
+**Postman.** Import both files from [`postman/`](postman/): `garbigo-collection-service.postman_collection.json` and `garbigo-collection-local.postman_environment.json`. Fill in the blank credentials in the environment (they are blank on purpose and must never be committed).
+
+**CORS.** The service accepts browser calls from any `localhost` or `127.0.0.1` port, which covers `flutter run -d web-server` and the console. Add other origins with `CORS_ALLOWED_ORIGINS` (comma separated).
+
+**Ports used locally.** auth 8080, collection 8081, wallet 8084, C2B 8090.
