@@ -6,8 +6,9 @@ package com.garbigo.collection.exception;
  * more specific handler first - a missing resource shouldn't come back as
  * the 400 every other CustomException gets.
  */
-@SuppressWarnings("serial")
 public class NotFoundException extends CustomException {
+    private static final long serialVersionUID = 1L;
+
     public NotFoundException(String message) {
         super(message);
     }
