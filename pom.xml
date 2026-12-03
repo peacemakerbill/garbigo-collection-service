@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -32,7 +32,7 @@
           https://github.com/spring-cloud/spring-cloud-release/wiki before
           bumping either independently.
         -->
-        <spring-cloud.version>2025.1.2</spring-cloud.version>
+        <spring-cloud.version>2026.0.0</spring-cloud.version>
         <!--
           jjwt is this scaffold's best guess at auth-service's JWT library,
           not a confirmed fact - swap JwtUtil (and this dependency) for
@@ -45,7 +45,7 @@
           major version, not Spring Boot's) - re-check for a newer patch
           when bumping the Boot parent version.
         -->
-        <springdoc.version>3.0.3</springdoc.version>
+        <springdoc.version>3.1.1</springdoc.version>
     </properties>
 
     <dependencyManagement>
@@ -97,7 +97,7 @@
         <!-- Same RabbitMQ broker as auth-service; consumes user-created-queue -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
+            <artifactId>spring-boot-starter-rabbitmq</artifactId>
         </dependency>
 
         <!-- Jakarta Bean Validation -->
