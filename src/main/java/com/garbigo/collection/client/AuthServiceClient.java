@@ -45,4 +45,11 @@ public interface AuthServiceClient {
 
     @GetMapping("/users/live-location/{userId}")
     JsonNode getLiveLocation(@PathVariable String userId, @RequestHeader("Authorization") String authorization);
+
+    /**
+     * Every live location in one call, for the admin live map. Internal key only, like getAllUsers().
+     * Needs the matching GET /internal/live-locations in auth-service.
+     */
+    @GetMapping("/internal/live-locations")
+    List<LiveLocationPoint> getAllLiveLocations();
 }

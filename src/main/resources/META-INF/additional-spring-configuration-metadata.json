@@ -104,6 +104,20 @@
       "defaultValue": true
     },
     {
+      "name": "services.c2b.base-url",
+      "type": "java.lang.String",
+      "description": "Base URL of garbigo-c2b-hakiksha-service. Only the admin system health check calls it, to see whether the M-Pesa service answers.",
+      "sourceType": "com.garbigo.collection.admin.SystemHealthService",
+      "defaultValue": "http://localhost:8090"
+    },
+    {
+      "name": "admin.audit.retention-days",
+      "type": "java.lang.Integer",
+      "description": "Days to keep admin audit entries (changes made through /api/v1/admin). Older entries are deleted once a day. 0 keeps them forever.",
+      "sourceType": "com.garbigo.collection.admin.AdminAuditPurgeJob",
+      "defaultValue": 365
+    },
+    {
       "name": "maps.google.api-key",
       "type": "java.lang.String",
       "description": "Google Maps Platform key for places search, geocoding, directions, ETA and route optimisation. Read on the server only and never sent to an app. Enable Places API (New), Geocoding API and Routes API for it and restrict it to this server's address. Leave empty to use the free OpenStreetMap services instead.",

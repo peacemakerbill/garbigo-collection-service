@@ -209,6 +209,10 @@ The `/sewage-requests` routes are identical, with the same roles. A septic reque
 | GET | `/admin/users`, `/admin/users/{id}` | staff | The user mirror with activity |
 | GET | `/admin/stats`, `/stats/revenue`, `/stats/requests-per-day`, `/stats/collectors`, `/stats/complaints` | staff by report | Dashboard numbers |
 | POST | `/users/resync` | ADMIN | Pull the auth directory now |
+| GET | `/admin/analytics/overview?days=30` | ADMIN, OPERATIONS, FINANCE | Trends, breakdowns, clients, ratings and the needs attention list for the last 1 to 365 days, each compared with the period before |
+| GET | `/admin/ops/live` | ADMIN, OPERATIONS, SUPPORT | Collectors with a live position and every open job, for the admin live map |
+| GET | `/admin/system/health` | ADMIN | MongoDB, Redis, RabbitMQ and the auth, wallet, messenger and M-Pesa services, with data sizes |
+| GET | `/admin/audit?page=0&size=30` | ADMIN | Every change made through the admin routes, newest first |
 
 `{kind}` is `collections` or `sewage-requests`.
 
@@ -359,6 +363,8 @@ Settings are read from environment variables, or from a `.env` file in the folde
 |---|---|---|
 | `MESSENGER_SERVICE_URL` | `http://localhost:8082` | Messenger address |
 | `MESSENGER_CHAT_ON_ASSIGN` | `true` | Open a chat when a collector is assigned |
+| `C2B_SERVICE_URL` | `http://localhost:8090` | M-Pesa service address, used only by the admin system health check |
+| `ADMIN_AUDIT_RETENTION_DAYS` | `365` | Days to keep admin audit entries. `0` keeps them forever |
 | `GOOGLE_MAPS_API_KEY` | empty | Server key. Empty means OpenStreetMap only |
 | `MAPS_FALLBACK_TO_OSM` | `true` | Answer from OpenStreetMap when Google is missing or fails |
 | `MAPS_OSM_ENABLED` | `true` | Allow OpenStreetMap at all |
@@ -394,6 +400,7 @@ Settings are read from environment variables, or from a `.env` file in the folde
 
 ```text
 src/main/java/com/garbigo/collection
+  admin        Admin command centre: analytics, live operations, system health, audit log
   client       Feign clients for auth, wallet and messenger
   config       Security, Mongo, Redis, RabbitMQ, Feign, mail, OpenAPI, console
   controller   REST controllers for pickups, septic, schedules, complaints and the admin API
