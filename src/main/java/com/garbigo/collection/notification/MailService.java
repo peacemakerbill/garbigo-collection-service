@@ -1,5 +1,6 @@
 package com.garbigo.collection.notification;
 
+import com.garbigo.collection.util.EmailAssets;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
@@ -336,6 +337,7 @@ public class MailService {
             helper.setFrom(fromAddress);
             helper.setSubject(subject);
             helper.setText(html, true);
+            EmailAssets.attach(helper, html);
             javaMailSender.send(message);
         } catch (MessagingException e) {
             // Thrown building the message itself (bad address, etc.)

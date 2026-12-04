@@ -9,6 +9,7 @@ import com.garbigo.collection.dto.WalletPaymentRequest;
 import com.garbigo.collection.dto.WalletPaymentResult;
 import com.garbigo.collection.exception.CustomException;
 import com.garbigo.collection.exception.NotFoundException;
+import com.garbigo.collection.messaging.PickupChatOpener;
 import com.garbigo.collection.model.CollectionRequest;
 import com.garbigo.collection.model.CollectionStatus;
 import com.garbigo.collection.model.Location;
@@ -61,6 +62,7 @@ public class CollectionRequestService {
     private final MailService mailService;
     private final MongoTemplate mongoTemplate;
     private final WalletPaymentService walletPaymentService;
+    private final PickupChatOpener pickupChatOpener;
 
     @Value("${collections.cancellation-cutoff-hours}")
     private long cancellationCutoffHours;
@@ -613,6 +615,7 @@ public class CollectionRequestService {
     }
 
     private void notifyAssignment(CollectionRequest request, UserSummary collector) {
+        userSummaryService.findById(request.getClientId()).ifPresent(client -> pickupChatOpener.open(client, collector));
         String scheduledAt = formatScheduledAt(request.getScheduledAt());
         String locationSummary = formatLocationSummary(request.getLocation());
 

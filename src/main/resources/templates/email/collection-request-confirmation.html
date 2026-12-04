@@ -1,84 +1,79 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Garbigo Pickup Confirmed</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<meta name="x-apple-disable-message-reformatting">
+<title>Garbigo pickup confirmed</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings xmlns:o="urn:schemas-microsoft-com:office:office"><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
+img { -ms-interpolation-mode:bicubic; border:0; outline:none; text-decoration:none; }
+body { margin:0; padding:0; width:100% !important; background-color:#eef3ef; }
+@media only screen and (max-width:640px) {
+  .email-container { width:100% !important; }
+  .outer-pad { padding:16px 10px !important; }
+  .px { padding-left:22px !important; padding-right:22px !important; }
+  .hero-title { font-size:22px !important; }
+  .amount { font-size:30px !important; }
+}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#eef1f0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1f0;">
-    <tr>
-        <td align="center" style="padding:32px 16px;">
-            <table role="presentation" width="560" cellpadding="0" cellspacing="0"
-                   style="background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);max-width:560px;width:100%;">
-
-                <tr>
-                    <td th:insert="~{email/fragments/layout :: header}"></td>
-                </tr>
-
-                <tr>
-                    <td style="padding:28px 32px 0;text-align:center;">
-                        <div style="display:inline-block;width:60px;height:60px;line-height:60px;border-radius:50%;background-color:#e8f3ee;text-align:center;">
-                            <span style="font-size:28px;font-weight:700;color:#2d6a4f;">&#10003;</span>
-                        </div>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td style="padding:16px 32px 32px;">
-                        <h1 style="font-size:21px;color:#1b4332;margin:0 0 8px;text-align:center;letter-spacing:-0.2px;">Pickup confirmed</h1>
-                        <p style="font-size:14px;color:#3c4a44;line-height:1.5;margin:0 0 24px;text-align:center;">
-                            Hi <span th:text="${recipientName}">there</span>, we've got your request. Here's a
-                            summary of what you scheduled:
-                        </p>
-
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-                               style="border:1px solid #e2e6e4;border-left:4px solid #2d6a4f;border-radius:6px;overflow:hidden;">
-                            <tr>
-                                <td style="padding:13px 16px;font-size:13px;color:#6b7a75;border-bottom:1px solid #eef1f0;">Request ID</td>
-                                <td style="padding:13px 16px;font-size:13px;color:#1b4332;font-weight:600;border-bottom:1px solid #eef1f0;text-align:right;"
-                                    th:text="${requestId}">REQ-123
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="padding:13px 16px;font-size:13px;color:#6b7a75;border-bottom:1px solid #eef1f0;">Waste type</td>
-                                <td style="padding:13px 16px;font-size:13px;color:#1b4332;font-weight:600;border-bottom:1px solid #eef1f0;text-align:right;"
-                                    th:text="${wasteType}">GENERAL
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="padding:13px 16px;font-size:13px;color:#6b7a75;border-bottom:1px solid #eef1f0;">Scheduled for</td>
-                                <td style="padding:13px 16px;font-size:13px;color:#1b4332;font-weight:600;border-bottom:1px solid #eef1f0;text-align:right;"
-                                    th:text="${scheduledAt}">1 Jan 2026, 09:00
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="padding:13px 16px;font-size:13px;color:#6b7a75;border-bottom:1px solid #eef1f0;">Pickup location</td>
-                                <td style="padding:13px 16px;font-size:13px;color:#1b4332;font-weight:600;border-bottom:1px solid #eef1f0;text-align:right;"
-                                    th:text="${locationSummary}">Westlands, Nairobi
-                                </td>
-                            </tr>
-                            <tr th:if="${quotedPrice != null}">
-                                <td style="padding:13px 16px;font-size:13px;color:#6b7a75;">Quoted price</td>
-                                <td style="padding:13px 16px;font-size:13px;color:#1b4332;font-weight:600;text-align:right;">
-                                    <span th:text="${currency}">USD</span> <span th:text="${quotedPrice}">500.00</span>
-                                </td>
-                            </tr>
-                        </table>
-
-                        <p style="text-align:center;font-size:13px;color:#9aa8a3;margin:24px 0 0;">
-                            Thanks for keeping things tidy with <span th:text="${appName}">Garbigo</span>
-                        </p>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td th:insert="~{email/fragments/layout :: footer}"></td>
-                </tr>
-
-            </table>
-        </td>
-    </tr>
+<body style="margin:0; padding:0; background-color:#eef3ef;">
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#eef3ef; opacity:0;">Pickup confirmed</div>
+<center style="width:100%; background-color:#eef3ef;">
+<!--[if mso]><table role="presentation" align="center" width="600" style="width:600px;"><tr><td><![endif]-->
+<table role="presentation" class="email-container" align="center" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px; margin:0 auto;">
+<tr><td class="outer-pad" style="padding:32px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border:1px solid #dfe8e2; border-radius:16px; overflow:hidden;">
+<tr><td bgcolor="#0A3B30" style="padding:0; line-height:0; font-size:0; background-color:#0A3B30;">
+<img src="cid:garbigo-header-success" width="600" height="100" alt="Garbigo, smart waste collection" style="display:block; width:100%; max-width:600px; height:auto; border:0;">
+</td></tr>
+<tr><td class="px" bgcolor="#0C7A5B" style="padding:30px 40px 32px 40px; background-color:#0C7A5B;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="72" valign="middle" style="width:72px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td width="56" height="56" align="center" valign="middle" bgcolor="#0A3B30" style="width:56px; height:56px; background-color:#0A3B30; border-radius:14px; line-height:0; font-size:0;">
+<img src="cid:garbigo-icon-calendar" width="28" height="28" alt="" style="display:inline-block; width:28px; height:28px; border:0;"></td></tr></table></td>
+<td valign="middle" style="font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<div style="font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#A8E6CC; margin:0 0 6px 0;">Pickup request</div>
+<h1 class="hero-title" style="margin:0; font-size:26px; line-height:1.22; font-weight:800; color:#ffffff;">Pickup confirmed</h1>
+</td></tr></table></td></tr>
+<tr><td height="4" bgcolor="#D9962B" style="height:4px; background-color:#D9962B; font-size:0; line-height:0;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:34px 40px 12px 40px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<p style="margin:0 0 14px 0; font-size:18px; line-height:1.5; font-weight:600; color:#14231c;">Hi <span th:text="${recipientName}">there</span>,</p>
+<p style="margin:0 0 18px 0; font-size:16px; line-height:1.65; color:#33423a;">We have your request. Here is a summary of what you scheduled.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px 0; border:1px solid #e2e9e4; border-left:4px solid #0C7A5B; border-radius:12px; background-color:#f7faf8; overflow:hidden;">
+<tr><td style="padding:12px 18px; width:38%; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; letter-spacing:0.4px; text-transform:uppercase; color:#6b7a72; font-weight:600; vertical-align:top; border-top:1px solid #e6ede8;">Request ID</td><td style="padding:12px 18px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; line-height:1.5; color:#14231c; font-weight:600; border-top:1px solid #e6ede8; word-break:break-word;"><span th:text="${requestId}">REQ-123</span></td></tr>
+<tr><td style="padding:12px 18px; width:38%; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; letter-spacing:0.4px; text-transform:uppercase; color:#6b7a72; font-weight:600; vertical-align:top; border-top:1px solid #e6ede8;">Waste type</td><td style="padding:12px 18px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; line-height:1.5; color:#14231c; font-weight:600; border-top:1px solid #e6ede8; word-break:break-word;"><span th:text="${wasteType}">GENERAL</span></td></tr>
+<tr><td style="padding:12px 18px; width:38%; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; letter-spacing:0.4px; text-transform:uppercase; color:#6b7a72; font-weight:600; vertical-align:top; border-top:1px solid #e6ede8;">Scheduled for</td><td style="padding:12px 18px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; line-height:1.5; color:#14231c; font-weight:600; border-top:1px solid #e6ede8; word-break:break-word;"><span th:text="${scheduledAt}">1 Jan 2026, 09:00</span></td></tr>
+<tr><td style="padding:12px 18px; width:38%; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; letter-spacing:0.4px; text-transform:uppercase; color:#6b7a72; font-weight:600; vertical-align:top; border-top:1px solid #e6ede8;">Pickup location</td><td style="padding:12px 18px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; line-height:1.5; color:#14231c; font-weight:600; border-top:1px solid #e6ede8; word-break:break-word;"><span th:text="${locationSummary}">Westlands, Nairobi</span></td></tr>
+<tr th:if="${quotedPrice != null}"><td style="padding:12px 18px; width:38%; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; letter-spacing:0.4px; text-transform:uppercase; color:#6b7a72; font-weight:600; vertical-align:top; border-top:1px solid #e6ede8;">Quoted price</td><td style="padding:12px 18px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; line-height:1.5; color:#14231c; font-weight:600; border-top:1px solid #e6ede8; word-break:break-word;"><span th:text="${currency}">USD</span> <span th:text="${quotedPrice}">500.00</span></td></tr>
 </table>
+<p style="margin:0 0 18px 0; font-size:14px; line-height:1.65; color:#6b7a72;">Thanks for keeping things tidy with <span th:text="${appName}">Garbigo</span>.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 14px 0;"><tr>
+<td bgcolor="#0C7A5B" style="background-color:#0C7A5B; border-radius:10px;">
+<a href="#" th:href="${appUrl} + '/dashboard/client'" target="_blank" style="display:inline-block; padding:15px 32px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:16px; font-weight:700; color:#ffffff; text-decoration:none; border-radius:10px;">View my requests</a>
+</td></tr></table>
+</td></tr>
+<tr><td bgcolor="#F4F8F5" class="px" style="background-color:#F4F8F5; border-top:1px solid #E2E9E4; padding:30px 40px 28px 40px; text-align:center; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 14px auto;"><tr>
+<td valign="middle" style="line-height:0; font-size:0;"><img src="cid:garbigo-mark" width="34" height="36" alt="" style="display:block; width:34px; height:36px; border:0;"></td>
+<td valign="middle" style="padding-left:10px; font-size:20px; font-weight:800; letter-spacing:-0.4px; color:#0A3B30;">garbigo</td></tr></table>
+<p style="margin:0 0 14px 0; font-size:12px; line-height:1.6; color:#5E7068;">Smart waste collection for cleaner neighbourhoods.</p>
+<p style="margin:0 0 16px 0; font-size:13px; line-height:1.6;"><a href="#" th:href="${appUrl}" style="color:#0C7A5B; font-weight:700; text-decoration:none;">Open Garbigo</a><span style="color:#B6C4BB;">&nbsp;&nbsp;|&nbsp;&nbsp;</span><a href="#" th:href="'mailto:' + ${supportEmail}" style="color:#0C7A5B; font-weight:700; text-decoration:none;">Contact support</a></p>
+<p style="margin:0 0 6px 0; font-size:12px; line-height:1.6; color:#6B7A72;">Sent <span th:text="${sentAt}">1 Jan 2026, 00:00 UTC</span>. This is an automated message.</p>
+<p style="margin:0 0 14px 0; font-size:12px; line-height:1.6; color:#6B7A72;">We will never ask for your password, sign-in codes or tokens by email.</p>
+<p style="margin:0 0 10px 0; font-size:12px; line-height:1.6; color:#6B7A72;"><span th:text="${companyName}">Garbigo Ltd</span> | <span th:text="${companyAddress}">Nairobi, Kenya</span></p>
+<p style="margin:0; font-size:12px; color:#8A988F;">&copy; <span th:text="${year}">2026</span> Garbigo. All rights reserved.</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</center>
 </body>
 </html>

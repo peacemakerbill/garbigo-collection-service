@@ -76,6 +76,30 @@ services:
     base-url: ${AUTH_SERVICE_URL:http://localhost:8080}
   wallet:
     base-url: ${WALLET_SERVICE_URL:http://localhost:8084}
+  messenger:
+    base-url: ${MESSENGER_SERVICE_URL:http://localhost:8082}
+    # Open a chat between the client and the collector whenever a collector is assigned to a pickup.
+    # Needs INTERNAL_API_KEY to equal the messenger's. A messenger that is down never blocks an assignment.
+    chat-on-assign: ${MESSENGER_CHAT_ON_ASSIGN:true}
+
+# Google Maps Platform: places search, geocoding, directions, ETA and route optimisation (see /api/v1/maps).
+# The key is read here only and is never sent to an app. In the Google Cloud console enable Places API (New),
+# Geocoding API and Routes API for it, and restrict it to this server's address. Leave it empty to use the free
+# OpenStreetMap services (Nominatim and OSRM) instead.
+maps:
+  google:
+    api-key: ${GOOGLE_MAPS_API_KEY:}
+  # When Google is not configured, or fails, answer from OpenStreetMap instead of returning an error.
+  fallback-to-osm: ${MAPS_FALLBACK_TO_OSM:true}
+  osm:
+    enabled: ${MAPS_OSM_ENABLED:true}
+    nominatim-url: ${NOMINATIM_URL:https://nominatim.openstreetmap.org}
+    osrm-url: ${OSRM_URL:https://router.project-osrm.org}
+  # Two letter country code that place search is limited to. Leave empty for the whole world.
+  country: ${MAPS_COUNTRY:ke}
+  language: ${MAPS_LANGUAGE:en}
+  timeout-seconds: ${MAPS_TIMEOUT_SECONDS:8}
+  cache-ttl-seconds: ${MAPS_CACHE_TTL_SECONDS:300}
 
 # Extra browser origins allowed by CORS, comma separated (any localhost port is
 # always allowed). Example: CORS_ALLOWED_ORIGINS=https://app.example.com
