@@ -90,6 +90,90 @@
       "defaultValue": 60
     },
     {
+      "name": "services.messenger.base-url",
+      "type": "java.lang.String",
+      "description": "Base URL MessengerServiceClient uses to call garbigo-messenger-service over Feign (POST /internal/chats/direct).",
+      "sourceType": "com.garbigo.collection.client.MessengerServiceClient",
+      "defaultValue": "http://localhost:8082"
+    },
+    {
+      "name": "services.messenger.chat-on-assign",
+      "type": "java.lang.Boolean",
+      "description": "Open a chat between the client and the collector whenever a collector is assigned to a pickup. Needs internal.api-key to equal the messenger's INTERNAL_API_KEY. A messenger that is down never blocks an assignment.",
+      "sourceType": "com.garbigo.collection.messaging.PickupChatOpener",
+      "defaultValue": true
+    },
+    {
+      "name": "maps.google.api-key",
+      "type": "java.lang.String",
+      "description": "Google Maps Platform key for places search, geocoding, directions, ETA and route optimisation. Read on the server only and never sent to an app. Enable Places API (New), Geocoding API and Routes API for it and restrict it to this server's address. Leave empty to use the free OpenStreetMap services instead.",
+      "sourceType": "com.garbigo.collection.maps.GoogleMapsClient",
+      "defaultValue": ""
+    },
+    {
+      "name": "maps.fallback-to-osm",
+      "type": "java.lang.Boolean",
+      "description": "When Google is not configured, or fails, answer from OpenStreetMap instead of returning an error.",
+      "sourceType": "com.garbigo.collection.maps.MapsService",
+      "defaultValue": true
+    },
+    {
+      "name": "maps.osm.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether the OpenStreetMap services (Nominatim for places, OSRM for routes) may be used.",
+      "sourceType": "com.garbigo.collection.maps.OpenStreetMapClient",
+      "defaultValue": true
+    },
+    {
+      "name": "maps.osm.nominatim-url",
+      "type": "java.lang.String",
+      "description": "Nominatim address search and reverse geocoding host. Point it at your own instance for heavy use, the public one has a strict usage policy.",
+      "sourceType": "com.garbigo.collection.maps.OpenStreetMapClient",
+      "defaultValue": "https://nominatim.openstreetmap.org"
+    },
+    {
+      "name": "maps.osm.osrm-url",
+      "type": "java.lang.String",
+      "description": "OSRM routing host used for directions and route ordering when Google is not used. The public demo server is for light use only.",
+      "sourceType": "com.garbigo.collection.maps.OpenStreetMapClient",
+      "defaultValue": "https://router.project-osrm.org"
+    },
+    {
+      "name": "maps.country",
+      "type": "java.lang.String",
+      "description": "Two letter country code that place search is limited to. Leave empty for the whole world.",
+      "sourceType": "com.garbigo.collection.maps.MapsService",
+      "defaultValue": "ke"
+    },
+    {
+      "name": "maps.language",
+      "type": "java.lang.String",
+      "description": "Language of place names and route instructions returned by the maps providers.",
+      "sourceType": "com.garbigo.collection.maps.MapsService",
+      "defaultValue": "en"
+    },
+    {
+      "name": "maps.timeout-seconds",
+      "type": "java.lang.Integer",
+      "description": "Seconds to wait for a maps provider before giving up on it and trying the next one.",
+      "sourceType": "com.garbigo.collection.maps.GoogleMapsClient",
+      "defaultValue": 8
+    },
+    {
+      "name": "maps.cache-ttl-seconds",
+      "type": "java.lang.Long",
+      "description": "Seconds a place search, geocoding, directions or ETA answer is kept in memory and reused. 0 turns the cache off.",
+      "sourceType": "com.garbigo.collection.maps.MapsService",
+      "defaultValue": 300
+    },
+    {
+      "name": "cors.allowed-origin-patterns",
+      "type": "java.lang.String",
+      "description": "Extra browser origins allowed by CORS, comma separated. Any localhost port is always allowed. Example: https://app.example.com",
+      "sourceType": "com.garbigo.collection.config.SecurityConfig",
+      "defaultValue": ""
+    },
+    {
       "name": "payments.currency",
       "type": "java.lang.String",
       "description": "Currency label stamped on a request when a price is set. The wallet itself is USD only, so leave this at USD.",
