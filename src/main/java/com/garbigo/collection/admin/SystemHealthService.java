@@ -64,10 +64,11 @@ public class SystemHealthService {
         checks.add(timed("mongo", "MongoDB", "store", "Collection database", this::pingMongo));
         checks.add(timed("redis", "Redis", "store", "Rate limits and sign out list", this::pingRedis));
         checks.add(timed("rabbit", "RabbitMQ", "store", "Events between services", this::pingRabbit));
-        checks.add(probe("auth", "Auth service", authUrl));
-        checks.add(probe("wallet", "Wallet service", walletUrl));
-        checks.add(probe("messenger", "Messenger service", messengerUrl));
-        checks.add(probe("c2b", "M-Pesa service", c2bUrl));
+        // Each service has its own public health address. Only the messenger runs the Spring actuator.
+        checks.add(probe("auth", "Auth service", authUrl, "/health"));
+        checks.add(probe("wallet", "Wallet service", walletUrl, "/system/health"));
+        checks.add(probe("messenger", "Messenger service", messengerUrl, "/actuator/health"));
+        checks.add(probe("c2b", "M-Pesa service", c2bUrl, "/health"));
 
         boolean anyDown = checks.stream().anyMatch(c -> "DOWN".equals(c.status()));
         boolean anyWeak = checks.stream().anyMatch(c -> !"UP".equals(c.status()) && !"DOWN".equals(c.status()));
@@ -122,12 +123,15 @@ public class SystemHealthService {
         }
     }
 
-    /** Asks a service for its health page. Any HTTP answer proves it is running, a refused connection proves it is not. */
-    private SystemHealth.Check probe(String key, String label, String baseUrl) {
+    /**
+     * Asks a service for its health page. A 2xx answer is UP, any other HTTP answer proves it is running (REACHABLE), and a
+     * refused connection proves it is not (DOWN). [path] is the public health address of that service.
+     */
+    private SystemHealth.Check probe(String key, String label, String baseUrl, String path) {
         long started = System.nanoTime();
         String root = baseUrl == null ? "" : baseUrl.replaceAll("/+$", "");
         try {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(root + "/actuator/health"))
+            HttpRequest request = HttpRequest.newBuilder(URI.create(root + path))
                     .timeout(PROBE_TIMEOUT).GET().build();
             HttpResponse<Void> response = http.send(request, HttpResponse.BodyHandlers.discarding());
             long ms = (System.nanoTime() - started) / 1_000_000;
