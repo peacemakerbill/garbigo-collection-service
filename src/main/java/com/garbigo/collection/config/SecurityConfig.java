@@ -73,6 +73,8 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/console", "/console/", "/console/**").permitAll()
                         .requestMatchers("/docs/**", "/api-docs/**", "/swagger-ui/**").permitAll()
+                        // Settings from the auth service's admin gateway. The controller checks the shared service key itself.
+                        .requestMatchers("/internal/settings/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
